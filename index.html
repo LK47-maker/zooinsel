@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Zooinsel</title>
+<meta name="claude:search" content="3D-Spiel im Voxel- und Pixel-Stil fürs Handy, Teil eines Zoo-Tycoon-Spiels: eine Insel, die wächst, bis sie den ganzen kleinen Planeten bedeckt, und ein Zoo, der Grundstück für Grundstück mitwächst. Man gestaltet eine Voxel-Figur, fährt mit dem Geländewagen durch Wald, Savanne, Wüste, Vulkan und Eisland, fängt 22 Arten Tiere, Dinos und Fabelwesen in ihren Lebensräumen mit dem Netz, Männchen und Weibchen in allen Größen, bringt sie in die Auffangstation und stellt sie im Zoo aus. Terraforming, Aufbauspiel, deutsch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+25&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--ink:#20242e;--o:#d2efff;--u:#79c0ee;--akz:#2d5fae;--pix:'Jersey 25','Nunito',system-ui,sans-serif;--ecke:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#79c0ee;color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:400 21px/1 var(--pix);color:inherit;border:0;background:#fff;min-height:46px;padding:0 14px;cursor:pointer;clip-path:var(--ecke);box-shadow:inset 0 -4px 0 #20242e26}
+button:active{box-shadow:inset 0 4px 0 #20242e26}button:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+button[aria-pressed=true],.haupt{background:var(--akz);color:#fff}button:disabled{opacity:.5}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#himmel,#all,#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#himmel{background:linear-gradient(var(--o),var(--u));transition:background .5s}#all{opacity:0;background:linear-gradient(#171436,#2c2f6b 60%,#3d5aa0)}#c{touch-action:none}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#tags button{position:absolute;left:0;top:0;min-height:0;padding:6px 8px 8px;font-size:19px;white-space:nowrap;will-change:transform}
+#tags .lila{background:#ffc93d}
+.oben{position:fixed;inset:0 0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;max-width:900px;margin:auto}
+h1{font:400 clamp(38px,11.6vw,56px)/.85 var(--pix);margin:0;color:#fff;text-shadow:0 3px 0 #20242e,0 -2px 0 #20242e,2px 0 0 #20242e,-2px 0 0 #20242e,2px 2px 0 #20242e,-2px 2px 0 #20242e}
+#sub{background:#fff;padding:5px 9px;font:400 20px/1 var(--pix);clip-path:var(--ecke);display:inline-block;white-space:nowrap;margin:8px 0 0}
+.rechts{display:grid;grid-template-columns:auto auto;gap:6px;pointer-events:auto;flex:none}.rechts[hidden]{display:none}.rechts button{padding:0 8px;font-size:20px;white-space:nowrap}.satz small{display:block;font:600 14px/1.25 Nunito,system-ui,sans-serif;color:#5a6170;margin-top:2px}
+</style>
+<div id="himmel"></div><canvas id="all"></canvas><canvas id="c" aria-label="3D-Karte der Zooinsel. Ziehen bewegt die Karte, zwei Finger zoomen und drehen."></canvas><div id="tags"></div>
+<header class="oben"><div><h1 id="titel">Zooinsel</h1><p id="sub">Die Insel entsteht …</p></div><div class="rechts" id="rechts" hidden><button id="planet">Planet</button><button id="tiereB">Tiere</button><button id="figurB">Figur</button><button id="daten">Mehr</button></div></header>
+<style>
+.unten{position:fixed;inset:auto 0 0;padding:0 12px 12px;max-width:760px;margin:auto;display:grid;gap:8px;pointer-events:none}.unten button,.unten .karte,.unten .roll{pointer-events:auto}
+#inhalt{display:grid;gap:8px}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.drei button{padding:0 4px}.vier{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vier[hidden]{display:none}.vier button{padding:0 2px}
+.roll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px;touch-action:pan-x}.roll::-webkit-scrollbar{display:none}.roll button{flex:none}
+.satz{margin:0 auto;background:#fff;padding:8px 14px;font:400 20px/1.15 var(--pix);text-align:center;clip-path:var(--ecke)}
+.karte{background:#fff;clip-path:var(--ecke);padding:14px 16px 16px}.karte h2{font:400 34px/.95 var(--pix);margin:0 0 4px;color:var(--akz)}.karte p{margin:0 0 10px;line-height:1.3}
+.auftrag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 10px 12px 14px}.auftrag b{font:400 21px/1.1 var(--pix)}.auftrag small{display:block;font:600 14px/1.2 Nunito,system-ui,sans-serif;color:#5a6170}
+.tiere{display:flex;gap:8px;margin:0 -16px 12px;padding:0 16px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.tiere::-webkit-scrollbar{display:none}.tiere span{flex:0 0 104px;text-align:center;font:400 19px/1 var(--pix)}.tiere canvas{display:block;width:104px;height:76px;object-fit:contain;background:var(--o);clip-path:var(--ecke);margin-bottom:5px}
+.zwei{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.bauk{width:124px;padding:4px 4px 12px;font-size:19px;display:grid;gap:4px;justify-items:center;align-content:start}.bauk canvas{width:100%;height:84px;object-fit:contain}
+.karte button:not(.haupt):not([aria-pressed]){background:#e8edf3}.balken{height:18px;background:#20242e;padding:4px;clip-path:var(--ecke);margin:0 0 12px}.balken i{display:block;height:100%;background:#7fd35a;width:0}
+.vier2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vier2 button{padding:0 4px}.breit{width:100%;margin:0 0 10px}.karte p.klein{font-size:14px;color:#5a6170}
+.tiere span.tipp{cursor:pointer}.tiere span small{display:block;font:600 12px/1.2 Nunito,system-ui,sans-serif;color:#5a6170;margin-top:2px}
+.wahl{display:grid;gap:3px;text-align:left;padding:8px 12px 12px;min-width:150px}.wahl b{font:400 20px/1 var(--pix)}.wahl small{font:600 13px/1.2 Nunito,system-ui,sans-serif;color:#5a6170}
+.lag{background:#fff3c4!important}.bauk small{font:600 12px/1 Nunito,system-ui,sans-serif;color:#8a6414}
+.gross{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:6px}.gross button{padding:0 4px}
+.punkt{display:inline-block;background:currentColor;vertical-align:middle;clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%)}
+.groesse{display:grid;grid-template-columns:repeat(3,46px) minmax(0,1fr);gap:6px}.groesse button{padding:0}
+@media(max-height:560px){.bauk canvas{height:54px}.unten{max-width:620px}.karte p{display:none}}
+</style>
+<footer class="unten" id="fuss" hidden><div id="inhalt"></div><div class="vier" id="modi"><button data-m="karte" aria-pressed="true">Karte</button><button data-m="spiel" aria-pressed="false">Fahren</button><button data-m="boden" aria-pressed="false">Boden</button><button data-m="bauen" aria-pressed="false">Bauen</button></div></footer>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2}#hud button{pointer-events:auto;touch-action:none}
+#spur{position:absolute;left:16px;top:64px;display:flex;align-items:center;gap:9px;padding:0 12px 0 9px;max-width:calc(100% - 32px);white-space:nowrap}
+#pfeil{width:24px;height:24px;background:var(--akz);clip-path:polygon(50% 0,100% 55%,68% 55%,68% 100%,32% 100%,32% 55%,0 55%);flex:none}
+#ladung{position:absolute;left:16px;top:118px;background:#fff;padding:7px 10px 9px;font:400 19px/1 var(--pix);clip-path:var(--ecke);display:flex;gap:7px;align-items:center}#ladung i{width:15px;height:15px;background:#cdd5df}#ladung i.voll{background:#3aa85a}
+#raus{position:absolute;right:16px;top:14px}
+.griff{position:absolute;right:16px;bottom:26px;display:grid;gap:10px;justify-items:end}#netzB{width:112px;height:112px;font-size:30px;background:#ff8f33;color:#20242e;box-shadow:inset 0 -7px 0 #20242e33}#netzB:active{box-shadow:inset 0 7px 0 #20242e33}#netzB.ruhe{background:#e9e2d4;color:#6b6472}
+#basis{position:absolute;left:34px;bottom:40px;width:124px;height:124px;background:#ffffff59;clip-path:polygon(25% 0,75% 0,75% 8%,90% 8%,90% 25%,100% 25%,100% 75%,90% 75%,90% 92%,75% 92%,75% 100%,25% 100%,25% 92%,10% 92%,10% 75%,0 75%,0 25%,10% 25%,10% 8%,25% 8%)}#knauf{position:absolute;left:35px;top:35px;width:54px;height:54px;background:#fff;clip-path:var(--ecke);box-shadow:inset 0 -5px 0 #20242e26}
+#meld{position:fixed;left:50%;top:176px;transform:translate(-50%,0);background:#20242e;color:#fff;padding:9px 15px 11px;font:400 22px/1.1 var(--pix);text-align:center;width:max-content;max-width:calc(100% - 32px);clip-path:var(--ecke);pointer-events:none;z-index:3;opacity:0;transition:opacity .18s}#meld.da{opacity:1}
+.spielt .oben h1,.spielt #rechts{display:none}.spielt #sub{margin-top:8px}
+.farbe{width:46px;padding:0}.farbe[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-4px}
+.reihen{display:grid;gap:10px;margin-top:14px}.reihe{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center}.reihe canvas{width:84px;height:62px;object-fit:contain;background:#d2efff;clip-path:var(--ecke)}.reihe b{display:block;font:400 23px/1 var(--pix)}.reihe small{display:block;font-size:14px;line-height:1.25;color:#5a6170;margin-top:3px}.reihe .tun{display:grid;gap:6px}.reihe .paar{grid-column:1/-1;grid-template-columns:1fr 1.5fr;margin-top:-2px}.reihe .paar .leise{order:-1}.reihe .leise{background:#e8edf3;color:var(--ink)}.reihen h3{margin:18px 0 0}.reihen p{margin:-8px 0 2px}#tierblatt .mehr{justify-self:start}
+@media(max-height:560px){#netzB{width:92px;height:92px}#basis{bottom:22px}.griff{bottom:16px}#meld{top:70px}}
+</style>
+<div id="hud" hidden><button id="spur"><i id="pfeil"></i><span id="spurT"></span></button><div id="ladung">Ladung<i></i><i></i><i></i></div><button id="raus">Karte</button><div id="basis"><div id="knauf"></div></div><div class="griff"><button id="wechselB">Aussteigen</button><button id="netzB">Netz</button></div></div>
+<div id="meld" role="status"></div>
+<style>
+dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#fff;color:var(--ink);padding:0;overflow-y:auto;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.innen{max-width:760px;margin:auto;padding:16px 16px 40px}.innen header{display:flex;justify-content:space-between;align-items:center;gap:12px}.innen h2{font:400 36px/1 var(--pix);margin:0}.innen h3{font:400 27px/1 var(--pix);margin:26px 0 8px}dialog button{background:var(--akz);color:#fff;flex:none}
+pre{background:#20242e;color:#e9f3ee;padding:14px;font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<dialog id="tierblatt"><div class="innen"><header><h2 id="tierT">Tiere</h2><button id="tierzu">Schließen</button></header><p id="tierS"></p><div class="reihen" id="reihen"></div></div></dialog>
+<dialog id="blatt"><div class="innen"><header><h2>Mehr</h2><button id="zu">Schließen</button></header>
+<h3>Spielstand</h3><p id="spS"></p><button id="spB">Jetzt speichern</button>
+<h3>Ton</h3><button id="ton">Ton an</button>
+<h3>Zum Testen</h3><p id="wuchsT"></p><p><button id="wuchsB">Insel wachsen lassen</button></p><p>Tauscht alle wilden Tiere auf einmal aus. Deine gefangenen Tiere bleiben dir.</p><button id="aussetzB">Wildnis neu auswürfeln</button>
+<h3>Für die anderen Spielteile</h3><p>Diesen Text gibst du weiter, wenn ein anderer Teil auf der Insel aufbauen soll.</p><pre id="code"></pre><button id="kopie">Text kopieren</button>
+<h3>Neu anfangen</h3><p>Löscht alles, was du geformt, gebaut und gefangen hast. Die Insel ist danach wieder klein wie am Anfang.</p><button id="neu">Insel zurücksetzen</button></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="zootiere.js"></script><script src="bauten.js"></script><script src="insel.js"></script><script src="figur.js"></script><script src="spiel.js"></script>
+<script>
+{
+let Spiel = { an: false, aktiv: false, tiere: [] };
+const SP = window.SpielTeil, $ = i => document.getElementById(i), T3 = window.THREE, Z = window.ZooTiere, B = window.Bauten, I = window.Insel, K = B.KATALOG, RG = I.REGION, R = I.R;
+const { PI, sin, cos, abs, min, max, hypot } = Math, TAU = PI*2, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a)*t, glatt = (a, b, v) => { v = clamp((v - a)/(b - a)); return v*v*(3 - 2*v); };
+const S = { modus: 'karte', werk: 'eben', dicke: 1, reiter: 'wild', art: null, rot: 0, biom: 'savanne', bau: null, karte: null, zug: null }, DICKE = [1.1, 2.4, 4.4];
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
+const btn = (t, f, c) => { const b = el('button', c, t); b.onclick = () => { ton('klick'); f(b); }; return b; };
+
+/* ---------- Ton ---------- */
+let ac, stumm = false; try { stumm = localStorage.getItem('zooinsel-ton') === '0'; } catch (e) {}
+const NOTE = { klick: [[520,.03]], eben: [[196,.03,'triangle']], hoch: [[262,.03,'triangle']], tief: [[165,.03,'triangle']], roden: [[130,.05,'sawtooth']], weg: [[392,.025,'sine']], pflanzen: [[587,.04,'sine']], bau: [[330,.07],[440,.07],[554,.07],[659,.16]], frei: [[523,.07],[659,.07],[784,.07],[1047,.2]], nein: [[196,.09],[165,.12]], weggang: [[262,.06],[196,.1]], huch: [[784,.05],[988,.08]], wurf: [[660,.03,'sine'],[520,.03,'sine'],[390,.05,'sine']], treffer: [[494,.05],[740,.08]], fang: [[523,.07],[784,.07],[659,.07],[1047,.18]], ein: [[392,.05],[523,.07]], rumms: [[98,.09,'sawtooth'],[65,.14,'sawtooth']], holz: [[150,.04,'sawtooth']], platsch: [[480,.03,'sine'],[300,.04,'sine']], land: [[82,.12,'triangle']] };
+let tonT = 0; function ton(n, pause = 0) { if (stumm || !ac) return; const t = ac.currentTime; if (pause && t - tonT < pause) return; tonT = t; let s = t; for (const [h, d, w] of NOTE[n] || []) { const o = ac.createOscillator(), g = ac.createGain(); o.type = w || 'square'; o.frequency.value = h*(pause ? .94 + Math.random()*.12 : 1); g.gain.setValueAtTime(w === 'triangle' || w === 'sine' ? .09 : .04, s); g.gain.exponentialRampToValueAtTime(.0005, s + d*1.6); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d*1.7); s += d; } }
+addEventListener('pointerdown', () => { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); else if (ac.state === 'suspended') ac.resume(); } catch (e) {} }, true);
+
+let mo = null; function motor(v) { if (!ac) return; if (stumm || document.hidden) v = 0; if (!mo) { if (!v) return; const a = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); a.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0; a.connect(f).connect(g).connect(ac.destination); a.start(); mo = { a, g }; } const t = ac.currentTime; mo.g.gain.setTargetAtTime(v ? .022 + v*.02 : 0, t, .12); mo.a.frequency.setTargetAtTime(34 + v*48, t, .1); }
+let meldT = 0; function melde(t) { const m = $('meld'); m.textContent = t; m.classList.add('da'); clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('da'), 2600); }
+
+/* ---------- Szene ---------- */
+const canvas = $('c'), V3 = (x = 0, y = 0, z = 0) => new T3.Vector3(x, y, z);
+const ren = new T3.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); ren.shadowMap.enabled = true; ren.shadowMap.type = T3.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false;
+const welt = new T3.Scene(), sonne = new T3.DirectionalLight(0xfff0d2, 2.6); const hemi = new T3.HemisphereLight(0xffffff, 0xb9b0c8, 1.95); welt.add(hemi, sonne, sonne.target); sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.bias = -.0006;
+const cam = new T3.PerspectiveCamera(34, 1, 1, 2000);
+const luft = new T3.Mesh(new T3.SphereGeometry(R*1.115, 64, 48), new T3.ShaderMaterial({ side: T3.BackSide, transparent: true, depthWrite: false, uniforms: { uA: { value: 0 } }, vertexShader: 'varying vec3 n, v; void main(){ vec4 p = modelViewMatrix*vec4(position, 1.); n = normalize(normalMatrix*normal); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }', fragmentShader: 'varying vec3 n, v; uniform float uA; void main(){ float q = abs(dot(normalize(n), normalize(v)))/.44; gl_FragColor = vec4(.55, .84, 1., uA*pow(clamp(q, 0., 1.), 2.2)*.85); }' })); welt.add(luft);
+let guete = 1.75, W = 0, H = 0, w = null, dmax = 900, dmax0 = 900, ob = 0, un = 0;
+const auge = { x: 0, z: 12, d: 900, yaw: 0, h: 1 }, ziel = { x: 0, z: 12, d: 900, yaw: 0 }, schwung = { x: 0, z: 0 };
+function mass() { W = innerWidth; H = innerHeight; ren.setPixelRatio(min(guete, devicePixelRatio || 1)); ren.setSize(W, H, false); const f = Math.tan(cam.fov*PI/360), q = Math.atan(f*min(W/H, .8)); dmax0 = 152/sin(q); dmax = dmax0*(orbit() ? 1.3 : 1); sterne(); rand(); }
+const rand = () => { ob = document.querySelector('.oben').getBoundingClientRect().height*.55; un = Spiel.aktiv && S.modus !== 'figur' ? 120 : $('fuss').hidden ? 0 : H - $('fuss').getBoundingClientRect().top; };
+function sterne() { const k = $('all'), c = k.getContext('2d'); k.width = Math.ceil(W/2); k.height = Math.ceil(H/2); const g = c.createLinearGradient(0, 0, 0, k.height); g.addColorStop(0, '#171436'); g.addColorStop(.6, '#2c2f6b'); g.addColorStop(1, '#3d5aa0'); c.fillStyle = g; c.fillRect(0, 0, k.width, k.height); k.style.imageRendering = 'pixelated'; let s = 7; const r = () => (s = s*16807 % 2147483647)/2147483647; for (let i = 0; i < k.width*k.height/900; i++) { const x = r()*k.width | 0, y = r()*k.height | 0, q = r(); c.fillStyle = ['#ffffff', '#bcd2ff', '#ffe9b0'][i % 3]; c.globalAlpha = .35 + q*.65; c.fillRect(x, y, 1, 1); if (q > .93) { c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); } } }
+addEventListener('resize', mass);
+const ferne = d => glatt(Math.log(230), Math.log(dmax*.94), Math.log(d));
+const modN = V3(), modF = V3(), WN = a => { a = (a + PI) % TAU; return (a < 0 ? a + TAU : a) - PI; };
+// Blickpunkt <-> Kugel: n zeigt auf den Ort, f vom Ort zur Kamera. So läuft die Karte ohne Naht um den ganzen Planeten.
+const holN = (o, n, f) => { I.dreh(o.x, o.z, 0, qq); n.set(0, 1, 0).applyQuaternion(qq); if (f) f.set(sin(o.yaw), 0, cos(o.yaw)).applyQuaternion(qq); return n; };
+const setzN = (o, n, f) => { const [x, z] = I.flach(n); o.x = x; o.z = z; I.dreh(x, z, 0, qq).invert(); ff.copy(f).applyQuaternion(qq); o.yaw = Math.atan2(ff.x, ff.z); };
+const hn = V3(), hf = V3(), hr = V3(), zn = V3(), zf = V3(), kr = V3();
+function schiebe(o, rechts, vor) { const l = hypot(rechts, vor); if (l < 1e-6) return; holN(o, hn, hf); hr.crossVectors(hn, hf); modN.copy(hr).multiplyScalar(rechts/l).addScaledVector(hf, -vor/l).normalize(); kr.crossVectors(hn, modN).normalize(); qq.setFromAxisAngle(kr, l/R); hn.applyQuaternion(qq); hf.applyQuaternion(qq); setzN(o, hn, hf); }
+const kuestenR = () => w ? w.radius() : 103;
+const orbit = () => !!(w && w.da && Spiel.prozent && Spiel.prozent() >= 50); // ab der Hälfte Land: Planet frei drehbar
+let ruhig = 0; // Sekunden ohne Finger, danach dreht sich der Planet im Orbit langsam
+function grenzen(o) { const t = ferne(o.d), C = kuestenR(); let L = lerp(C + 9, max(32, C - 60), t); if (orbit()) L = lerp(L, R*PI + 1, glatt(.15, .6, t)); o.d = clamp(o.d, 26, dmax); if (L < R*PI) { holN(o, hn, hf); const l = Math.acos(clamp(hn.y, -1, 1))*R; if (l > L) { const u = hypot(hn.x, hn.z) || 1; modN.set(hn.x/u*sin(L/R), cos(L/R), hn.z/u*sin(L/R)); qq.setFromUnitVectors(hn, modN); hf.applyQuaternion(qq); setzN(o, modN, hf); } } if (t > .02 && C < 104) { o.yaw = WN(o.yaw); const Y = lerp(PI, .5, Math.sqrt(t)); o.yaw = clamp(o.yaw, -Y, Y); } return t; }
+const nn = V3(), ff = V3(), qq = new T3.Quaternion(), fok = V3(), lichtF = V3(0, 0, 1);
+function kamera(dt) {
+  let t, p; if (Spiel.an) { p = Spiel.kamera(dt, auge, ziel); t = 0; holN(auge, nn, modF); ff.copy(modF); }
+  else {
+    if (!finger.size && (schwung.x || schwung.z)) { for (const o of [ziel, auge]) schiebe(o, schwung.x*dt, schwung.z*dt); const b = Math.exp(-5*dt); schwung.x *= b; schwung.z *= b; if (hypot(schwung.x, schwung.z) < .3) schwung.x = schwung.z = 0; }
+    ruhig = finger.size ? 0 : ruhig + dt; if (orbit() && ruhig > 4 && S.modus === 'karte' && !S.karte && !Spiel.film && ferne(ziel.d) > .85 && !schwung.x && !schwung.z) schiebe(ziel, 9*min(1, (ruhig - 4)/2)*dt, 0);
+    grenzen(ziel); const e = 1 - Math.exp(-dt*5); holN(auge, hn, hf); holN(ziel, zn, zf); const wi = hn.angleTo(zn); if (wi > 1e-5) { kr.crossVectors(hn, zn); if (kr.lengthSq() < 1e-8) kr.copy(hf); qq.setFromAxisAngle(kr.normalize(), wi*e); hn.applyQuaternion(qq); hf.applyQuaternion(qq); qq.setFromAxisAngle(kr, -wi*(1 - e)); zf.applyQuaternion(qq); }
+    qq.setFromAxisAngle(hn, Math.atan2(kr.crossVectors(hf, zf).dot(hn), hf.dot(zf))*e); hf.applyQuaternion(qq).normalize(); setzN(auge, hn, hf); auge.d = Math.exp(lerp(Math.log(auge.d), Math.log(ziel.d), e));
+    t = ferne(auge.d); p = auge.d < 80 ? lerp(.56, .86, (auge.d - 26)/54) : lerp(.86, 1.3, max(t, glatt(80, 420, auge.d)*.4)); nn.copy(hn); ff.copy(hf);
+  }
+  auge.h += (clamp(Spiel.an ? Spiel.hoehe() : w.hoehe(auge.x, auge.z), 0, 25) - auge.h)*(1 - Math.exp(-dt*(Spiel.an ? 6 : 3)));
+  fok.copy(nn).multiplyScalar((R + auge.h)*(1 - t)); cam.position.copy(fok).addScaledVector(ff, cos(p)*auge.d).addScaledVector(nn, sin(p)*auge.d); cam.up.copy(nn); cam.lookAt(fok); hemi.position.copy(nn); lichtF.addScaledVector(nn, -lichtF.dot(nn)).normalize();
+  cam.near = max(.6, auge.d*.12); cam.far = auge.d + 500; cam.aspect = W/H; cam.setViewOffset(W, H, 0, Math.round((un - ob)/2*(1 - t*.25)), W, H); cam.updateMatrixWorld();
+  $('all').style.opacity = glatt(.05, .8, t); luft.material.uniforms.uA.value = glatt(.1, .9, t); w.uni.uP.value = auge.d < 90 ? .25 : auge.d < 200 ? .5 : auge.d < 420 ? 1 : 2; return t;
+}
+let sr = 0, st = 0, lt = false; const sn = V3(0, -1, 0), sd = V3();
+function licht(dt) { const r = clamp(auge.d*(Spiel.an ? .85 : .5), 17, 128), z = w.punkt(auge.x, auge.z, 0, fok); st += dt; if (sn.angleTo(nn)*R > r*.02 || abs(r/sr - 1) > .03 || w.neuSchatten || st > 1.2) { sn.copy(nn); sr = r; st = 0; w.neuSchatten = false; sonne.target.position.copy(z); sd.crossVectors(nn, lichtF).multiplyScalar(-.49).addScaledVector(nn, .79).addScaledVector(lichtF, .395).normalize(); sonne.position.copy(z).addScaledVector(sd, 260); const c = sonne.shadow.camera; Object.assign(c, { left: -r, right: r, top: r, bottom: -r, near: 60, far: 460 }); c.updateProjectionMatrix(); sonne.shadow.normalBias = r*.0022; ren.shadowMap.needsUpdate = true; } if (Spiel.an && guete > 1.3 || auge.d < 130 && (lt = !lt)) ren.shadowMap.needsUpdate = true; }
+
+/* ---------- Felder-Anzeige und Baugeist ---------- */
+const felder = new T3.InstancedMesh(new T3.PlaneGeometry(.9, .9).rotateX(-PI/2), new T3.MeshBasicMaterial({ transparent: true, opacity: .62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), 420); felder.frustumCulled = false; felder.renderOrder = 3; felder.count = 0; welt.add(felder);
+const fm = new T3.Matrix4(), fp = V3(), fq = new T3.Quaternion(), EINS = V3(1, 1, 1), fc = new T3.Color(), GUT = 0x5fe06a, MUSS = 0xffb52e, NEIN = 0xff4a3d, PIN = 0xffffff;
+function zeigFelder(L, farbe) { let n = 0; for (const k of L) { if (k < 0 || n >= 420) continue; const [x, z] = w.mitte(k), h = max(w.H[k]*.5, 0) + .07; felder.setMatrixAt(n, fm.compose(w.punkt(x, z, h, fp), w.dreh(x, z, 0, fq), EINS)); felder.setColorAt(n, fc.setHex(farbe(k))); n++; } felder.count = n; felder.instanceMatrix.needsUpdate = true; if (felder.instanceColor) felder.instanceColor.needsUpdate = true; }
+const geistStoff = new T3.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .72 }); let geist = null, geistKey = '', pruef = null;
+function geistWeg() { if (geist) welt.remove(geist); geist = null; geistKey = ''; pruef = null; felder.count = 0; }
+function geistLauf() {
+  const Zm = S.zug && S.zug.zeichen, umzug = S.zug && (S.zug.bau || Zm), x = Zm ? Math.round(auge.x) : w.raster(S.art, S.rot, auge.x, auge.z)[0], z = Zm ? Math.round(auge.z) : w.raster(S.art, S.rot, auge.x, auge.z)[1], key = Zm ? 'z' + Zm.userData.id : S.art + S.biom;
+  if (key !== geistKey) { if (geist) welt.remove(geist); if (Zm) { geist = new T3.Group(); const m = new T3.Mesh(B.zeichen(Zm.userData.t), geistStoff); m.scale.setScalar(Zm.userData.s || 1); geist.add(m); } else geist = w.gruppe(S.art, S.biom, geistStoff); geistKey = key; welt.add(geist); }
+  const p = [x, z, S.rot, w.fassung].join(); if (pruef && pruef.p === p && pruef.key === key) return; pruef = { ...(Zm ? w.pruefeZeichen(Zm, x, z) : w.pruefe(S.art, S.rot, x, z, S.zug && S.zug.bau ? S.zug.bau.id : -1)), x, z, p, key };
+  const h = (pruef.ok ? pruef.h : max(1, w.H[w.zelle(x, z)] || 1))*.5 + (Zm ? Zm.userData.dh : 0), ry = Zm ? (Zm.userData.ry0 || 0) + S.rot*PI/2 : S.rot*PI/2; w.punkt(x, z, h, geist.position); w.dreh(x, z, ry, geist.quaternion); geistStoff.color.setHex(pruef.ok ? 0xffffff : 0xff8a7a);
+  zeigFelder(pruef.L, k => !pruef.ok ? NEIN : w.H[k] !== pruef.h || w.ding(k) ? MUSS : GUT); const s = $('status'); if (s) s.textContent = !pruef.ok ? pruef.grund : umzug ? (pruef.offen ? 'Passt. Der Boden wird beim Umzug geebnet' : 'Passt hierhin') : pruef.offen ? `${pruef.offen} von ${pruef.L.length} Feldern musst du noch ebnen` : 'Der Boden passt, du kannst bauen'; const b = $('setzB'); if (b) { b.disabled = !pruef.ok; b.textContent = umzug ? 'Hierhin' : pruef.ok && pruef.offen ? 'Abstecken' : 'Bauen'; }
+}
+function platzLauf() { const b = S.bau; zeigFelder(w.zellen(b.art, b.rot, b.x, b.z).filter(k => w.H[k] !== b.h || w.ding(k)), k => w.ding(k) ? NEIN : MUSS); const [n, g] = w.restBoden(b), q = 1 - n/g; const i = $('fort'); if (i) i.style.width = q*100 + '%'; const s = $('status'); if (s) s.textContent = n ? 'Wische über die Baufläche. Der Boden wird eben, Bäume fallen. Zwei Finger schieben die Karte.' : 'Boden passt, jetzt kann gebaut werden.'; const k = $('platzB'); if (k) k.disabled = n > 0; if (!n && !b.gemeldet) { b.gemeldet = 1; ton('frei'); } }
+
+/* ---------- Bildchen ---------- */
+const bilder = {}; function foto(key, mach) { if (bilder[key]) return bilder[key]; const s = new T3.Scene(); s.add(new T3.HemisphereLight(0xffffff, 0xc9b59a, 2.2)); const d = new T3.DirectionalLight(0xfff0d2, 2.4); d.position.set(-3, 6, 5); s.add(d); const c = new T3.PerspectiveCamera(20, 1.35, .1, 400), o = mach(s), b = new T3.Box3().setFromObject(o), m = b.getCenter(V3()), g = b.getSize(V3()), r = g.length()*.5/Math.tan(10*PI/180)*.8; c.position.set(m.x + r*.5, m.y + r*.5, m.z + r*.72); c.lookAt(m); ren.setPixelRatio(1); ren.setSize(216, 160, false); ren.setClearColor(0, 0); ren.render(s, c); const k = el('canvas'); k.width = 216; k.height = 160; k.getContext('2d').drawImage(canvas, 0, 0); ren.setPixelRatio(min(guete, devicePixelRatio || 1)); ren.setSize(W, H, false); return bilder[key] = k; }
+const kopie = k => { const c = el('canvas'); c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); return c; };
+// Tierbilder entstehen nach und nach, damit Listen sofort aufgehen. warten: [Schlüssel, {art, stufe, w, Leinwände, Baumeister}]
+const warten = new Map();
+const tierBild = (art, stufe = 8, w_ = false) => { const key = 't' + art + stufe + (w_ ? 'w' : ''); if (bilder[key]) return kopie(bilder[key]); const c = el('canvas'); c.width = 216; c.height = 160; const q = warten.get(key) || { art, stufe, w: w_, L: [], b: Z.baumeister(art, stufe, 0, w_) }; q.L.push(c); warten.set(key, q); return c; };
+function fotoLauf(ms) { for (const [key, q] of warten) { q.L = q.L.filter(c => c.isConnected); if (!q.L.length) { warten.delete(key); continue; } if (!q.b.schritt(ms)) return; let t; const k = foto(key, s => { t = Z.erstelle(q.art, { stufe: q.stufe, weiblich: q.w, seed: 2.2 }); s.add(t.gruppe); t.update(0); const h = t.hoehe, x = new T3.Mesh(new T3.BoxGeometry(h*1.1, h, h*1.1)); x.position.y = h*.5; x.visible = false; s.add(x); return x; }); t.entfernen(); for (const c of q.L) c.getContext('2d').drawImage(k, 0, 0); warten.delete(key); return; } }
+const bauBild = a => kopie(foto('b' + a, s => { const g = w.gruppe(a, { klein: 'bambus', mittel: 'savanne', gross: 'vulkan' }[a] || null); s.add(g); if (K[a].gehege) { const q = new T3.Mesh(new T3.BoxGeometry(K[a].w, .5, K[a].w), new T3.MeshLambertMaterial({ color: I.BODEN[{ klein: 'bambus', mittel: 'savanne', gross: 'vulkan' }[a]][0] })); q.position.y = -.25; g.add(q); } return g; }));
+const ZNAME = { eingang: 'Zooeingang', torii: 'Torbogen', tempel: 'Tempel', bogen: 'Felsbogen', baobab: 'Affenbrotbaum', iglu: 'Iglu', schwebe: 'Schwebende Insel', regenbogen: 'Regenbogen', weltenbaum: 'Weltenbaum' };
+const zeichenBild = m => kopie(foto('z' + m.userData.t, s => { const g = new T3.Mesh(B.zeichen(m.userData.t), new T3.MeshLambertMaterial({ vertexColors: true })); s.add(g); return g; }));
+const geschl = T => T.w ? '\u2640' : '\u2642';
+const gehName = q => K[q.art].name.replace(' Gehege', '') + ', ' + RG[q.biom].name;
+const KL = { zoo: 0, dino: 1, fabel: 2 }, artenIn = b => Object.keys(Z.ARTEN).filter(a => Z.ARTEN[a].biom === b).sort((a, b) => KL[Z.klasse(a)] - KL[Z.klasse(b)]);
+const tierReihe = b => { const r = el('div', 'tiere'); for (const a of artenIn(b)) { const s = el('span'); s.append(tierBild(a), Z.ARTEN[a].name); r.append(s); } return r; };
+
+/* ---------- Aufträge ---------- */
+const ARTZAHL = Object.keys(Z.ARTEN).length, hat = a => w.bauten.some(b => b.art === a && b.fertig), gehN = () => w.gehege().length;
+const AUFTRAG = [
+  { t: 'Bau eine Auffangstation', s: 'Auf der Lichtung im Wald ist Platz', ok: () => hat('station'), los: () => { flieg(-7, 20, 62); baue('station'); } },
+  { t: 'Fang dein erstes Tier', s: 'Nah ranfahren, Netz werfen, abliefern', ok: () => Spiel.gezaehlt.size > 0, los: () => modus('spiel') },
+  { t: 'Stell ein Tier im Zoo aus', s: 'Unter „Tiere“ in den Zoo bringen', ok: () => Spiel.tiere.some(t => t.status === 'zoo'), los: () => tierListe() },
+  { t: 'Setz ein Pflegegehege dazu', s: 'Hier ruhen sich gefangene Tiere aus', ok: () => hat('pflege'), los: () => { nebenan(); baue('pflege'); } },
+  { t: 'Bau den Tierarzt', s: 'Zum Durchchecken vor dem Zoo', ok: () => hat('praxis'), los: () => { nebenan(); baue('praxis'); } },
+  { t: 'Erweitere deinen Zoo', s: 'Hol dir das erste Grundstück dazu', ok: () => w.stand.offen.size > 3, los: () => landAuf(22, 73) },
+  { t: 'Bau dein erstes eigenes Gehege', s: 'Auf dem neuen Grundstück im Zoo', ok: () => gehN() > 3, los: () => { const p = [...w.stand.offen].pop(), [x, z] = w.parzMitte(p); flieg(x, z, 70); baue('mittel'); } },
+  { t: `Fang alle ${ARTZAHL} Arten`, s: () => `${Spiel.gezaehlt.size} hast du schon. Fabelwesen sind selten`, ok: () => Spiel.gezaehlt.size >= ARTZAHL, los: () => modus('spiel') },
+  { t: 'Mach den ganzen Planeten zum Zoo', s: () => `${prozentZoo()} geschafft, ${w.stand.offen.size} von ${w.parzZahl} Grundstücken`, ok: () => w.stand.offen.size >= w.parzZahl, los: () => landAuf() }];
+const prozentZoo = () => { const p = w.zooAnteil()*100; return (p < 10 ? p.toFixed(1).replace('.', ',') : Math.floor(p)) + '\u00a0%'; };
+function landAuf(x, z) { if (x === undefined) { const K = [...w.kandidaten()]; let b = 9; for (const p of K) { const [a, c] = w.parzMitte(p); holN(ziel, hn); const d = hn.angleTo(w.punkt(a, c, 0, hr).normalize()); if (d < b) { b = d; x = a; z = c; } } } S.reiter = 'land'; S.karte = null; modus('bauen'); if (x !== undefined) flieg(x, z, 150); }
+function holLand(p) { const [x, z] = w.parzMitte(p); w.oeffne(p); ton('frei'); const weg = Spiel.zieheUm(), n = w.region(x, z); melde(weg.length ? (weg.length > 2 ? weg.length + ' Tiere ziehen' : weg.join(' und ') + (weg.length > 1 ? ' ziehen' : ' zieht')) + ' ein Stück weiter' : w.stand.offen.size >= w.parzZahl ? 'Geschafft! Der ganze Planet ist dein Zoo' : 'Dein Zoo hat ein Grundstück mehr' + (RG[n] && n !== 'zoo' ? ': ' + RG[n].name : '')); }
+const nebenan = () => { const b = w.bauten.find(b => b.art === 'station'); if (b) flieg(b.x + 9, b.z, 62); };
+const flieg = (x, z, d, yaw = 0) => { schwung.x = schwung.z = 0; Object.assign(ziel, { x, z, d: d || ziel.d, yaw }); };
+const fliegReg = k => { const [x, z] = RG[k].sicht; flieg(x, z, k === 'zoo' ? 130 : k === 'vulkan' || k === 'eis' ? 125 : 100); };
+
+/* ---------- Oberfläche ---------- */
+const WERK = { eben: ['Ebnen', 'Zieht den Boden auf die Höhe, wo du ansetzt'], hoch: ['Anheben', 'Halten und wischen hebt den Boden'], tief: ['Absenken', 'Unter dem Meeresspiegel läuft Wasser ein'], roden: ['Roden', 'Wische über Bäume und Felsen'], pflanzen: ['Pflanzen', 'Pflanzt, was in diesem Bereich wächst'], weg: ['Weg', 'Auf einem Weg ansetzen nimmt ihn wieder weg'] };
+function modus(m) { if (m !== 'setzen' && S.zug) umzugEnde(); if (m === 'spiel' || m === 'figur') { if (!Spiel.aktiv) Spiel.starte(); } else if (Spiel.aktiv) Spiel.ende(); if (S.modus === 'figur' && m !== 'figur' && Spiel.figurAuf) Spiel.figur(false); if (m === 'figur') Spiel.figur(true); const sp = m === 'spiel'; $('hud').hidden = !sp; $('fuss').hidden = sp; document.body.classList.toggle('spielt', sp || m === 'figur'); if (sp) hud(); if (m !== 'setzen') geistWeg(); felder.count = 0; S.modus = m; S.karte = null; if (m !== 'platz') S.bau = null; ui(); }
+function baue(a, ausLager) { S.zug = ausLager === undefined ? null : { lager: ausLager }; S.art = a; if (K[a].gehege && S.modus === 'bauen') { const q = w.region(ziel.x, ziel.z); if (artenIn(q).length) S.biom = q; } S.rot = 0; S.modus = 'setzen'; S.karte = null; if (ziel.d > 100) ziel.d = 75; if (K[a].gehege) ziel.d = max(ziel.d, K[a].w*5); ui(); }
+function verschiebe(q) { // q: {bau} oder {zeichen}
+  S.zug = q; S.karte = null; if (q.bau) { const b = q.bau; S.art = b.art; S.biom = b.biom || S.biom; S.rot = b.rot; if (b.netz) b.netz.visible = false; flieg(b.x, b.z, K[b.art].gehege ? max(ziel.d, K[b.art].w*5) : clamp(ziel.d, 45, 95), ziel.yaw); }
+  else { const u = q.zeichen.userData; u.ry0 = u.ry; S.rot = 0; q.zeichen.visible = false; flieg(u.x, u.z, clamp(ziel.d, 60, 110), ziel.yaw); } S.modus = 'setzen'; geistWeg(); ui(); }
+function umzugEnde() { const q = S.zug; S.zug = null; if (q && q.bau && q.bau.netz) q.bau.netz.visible = true; if (q && q.zeichen && !q.zeichen.userData.lager) q.zeichen.visible = true; return q; }
+function platzAuf(b) { geistWeg(); S.modus = 'platz'; S.bau = b; S.karte = null; b.gemeldet = 0; const r = max(K[b.art].w, K[b.art].d); flieg(b.x, b.z, clamp(r*6, 45, 110), ziel.yaw); ui(); }
+function ui() {
+  const c = $('inhalt'); c.replaceChildren(); const m = S.modus; if (m === 'spiel') { rand(); w.durchsicht(false); return; } w.durchsicht(m === 'boden' || m === 'platz' || m === 'setzen'); $('modi').hidden = m === 'setzen' || m === 'platz' || m === 'figur'; for (const b of $('modi').children) b.setAttribute('aria-pressed', b.dataset.m === m); document.documentElement.style.setProperty('--akz', S.karte && S.karte.reg ? RG[S.karte.reg].akz : '#2d5fae');
+  if (m === 'karte') {
+    if (S.karte) { c.append(karte(S.karte)); } else { const a = AUFTRAG.find(a => !a.ok()), k = el('div', 'karte auftrag'), d = el('div'); if (a) { d.append(el('b', '', a.t), el('small', '', typeof a.s === 'function' ? a.s() : a.s)); k.append(d, btn('Los', a.los, 'haupt')); } else d.append(el('b', '', 'Alle Aufträge geschafft'), el('small', '', 'Der Planet gehört dir')), k.append(d); c.append(k); const r = el('div', 'roll'); for (const q of ['zoo', 'wald', ...I.RING]) r.append(btn(RG[q].name, () => zeigReg(q))); for (const o of w.orte) r.append(btn(o.name, () => zeigOrt(o))); c.append(r); }
+  } else if (m === 'boden') {
+    const sa = el('p', 'satz', WERK[S.werk][1]); sa.append(el('small', '', 'Zwei Finger schieben die Karte')); c.append(sa); const d = el('div', 'drei'); for (const k in WERK) { const b = btn(WERK[k][0], () => { S.werk = k; ui(); }); b.setAttribute('aria-pressed', S.werk === k); d.append(b); } const g = el('div', 'groesse'); [8, 16, 26].forEach((p, i) => { const b = btn('', () => { S.dicke = i; ui(); }), s = el('i', 'punkt'); s.style.width = s.style.height = p + 'px'; b.append(s); b.setAttribute('aria-label', ['Kleiner', 'Mittlerer', 'Großer'][i] + ' Pinsel'); b.setAttribute('aria-pressed', S.dicke === i); g.append(b); }); const z = btn('Rückgängig', () => { w.zurueck(); z.disabled = !w.kannZurueck(); }); z.id = 'rueck'; z.disabled = !w.kannZurueck(); g.append(z); c.append(d, g);
+  } else if (m === 'bauen') {
+    const t = el('div', 'zwei'); t.style.gridTemplateColumns = '1fr 1fr 1.3fr'; for (const [k, n] of [['land', 'Land'], ['zoo', 'Zoo'], ['wild', 'Station']]) { const b = btn(n, () => { S.reiter = k; if (k === 'land') { landAuf(); return; } ui(); if (k === 'zoo' && !w.imZoo(ziel.x, ziel.z)) flieg(0, 74, 110); }); b.setAttribute('aria-pressed', S.reiter === k); t.append(b); }
+    if (S.reiter === 'land') { const n = w.kandidaten().size, k = el('div', 'karte auftrag'), d = el('div'), off = w.stand.offen.size; d.append(el('b', '', off >= w.parzZahl ? 'Der ganze Planet ist dein Zoo' : n ? 'Tippe ein gelbes Grundstück an' : 'Ringsum ist nur Meer'), el('small', '', n || off >= w.parzZahl ? `${off} von ${w.parzZahl} Grundstücken, ${prozentZoo()} vom Planeten` : 'Fang neue Arten, dann wächst Land nach')); k.append(d); c.append(k, t); }
+    else { const r = el('div', 'roll'); if (S.reiter === 'zoo') for (const m of w.lagerZeichen()) { const b = btn('', () => { if (!w.imZoo(ziel.x, ziel.z)) flieg(0, 74, 95); verschiebe({ zeichen: m, lager: 'z' }); }, 'bauk lag'); b.append(zeichenBild(m), ZNAME[m.userData.t] || 'Wahrzeichen', el('small', '', 'im Lager')); r.append(b); }
+      w.lagerBau.forEach(([a, bi], i) => { if (!K[a] || K[a].ort !== S.reiter) return; const b = btn('', () => { baue(a, i); if (bi) { S.biom = bi; ui(); } }, 'bauk lag'); b.append(bauBild(a), K[a].name + (bi ? ': ' + RG[bi].name : ''), el('small', '', 'im Lager')); r.append(b); });
+      for (const a in K) if (K[a].ort === S.reiter) { const b = btn('', () => baue(a), 'bauk'); b.append(bauBild(a), K[a].name); r.append(b); } c.append(r, t); }
+  } else if (m === 'setzen') {
+    const Zm = S.zug && S.zug.zeichen, Bz = S.zug && S.zug.bau, k = el('div', 'karte'), s = el('p', '', ''); s.id = 'status'; k.append(el('h2', '', (Zm ? ZNAME[Zm.userData.t] || 'Wahrzeichen' : K[S.art].name) + (S.zug && !(S.zug.lager !== undefined) ? ' verschieben' : S.zug ? ' aus dem Lager' : '')), s);
+    const leer = !Bz || !K[Bz.art].gehege || !Spiel.bewohner(w.gehege().find(q => q.id === Bz.id) || { x: 1e9, z: 0 }).length;
+    if (!Zm && K[S.art].gehege && !leer) k.append(el('p', 'klein', 'Die Tiere ziehen mit um. Den Boden kannst du nur bei einem leeren Gehege ändern.'));
+    if (!Zm && K[S.art].gehege && leer) { const r = el('div', 'roll'); r.style.margin = '0 -16px 10px'; r.style.padding = '0 16px'; for (const q of ['savanne', 'dschungel', 'bambus', 'wueste', 'eis', 'vulkan', 'zauber']) { const b = btn(RG[q].name, () => { S.biom = q; const l = r.scrollLeft; ui(); document.querySelector('.karte .roll').scrollLeft = l; }); b.style.background = S.biom === q ? '' : '#' + I.BODEN[q][0].toString(16).padStart(6, '0'); b.setAttribute('aria-pressed', S.biom === q); r.append(b); } k.append(r); }
+    const g = el('div', 'gross'), b = btn('Bauen', setzen, 'haupt'); b.id = 'setzB'; g.append(btn('Zurück', () => { const q = umzugEnde(); if (q && (q.bau || q.zeichen) && q.lager === undefined && !(q.zeichen && q.zeichen.userData.lager)) { modus('karte'); S.karte = q.bau ? { bau: q.bau } : { zeichen: q.zeichen }; ui(); return; } S.reiter = Zm ? 'zoo' : K[S.art].ort; modus('bauen'); }), btn('Drehen', () => { S.rot = (S.rot + 1) % 4; }), b); k.append(g); c.append(k); pruef = null;
+  } else if (m === 'figur') {
+    const k = el('div', 'karte'), A = window.Figur.AUSWAHL, aus = Spiel.aus(), t = el('div', 'roll'), r = el('div', 'roll'); for (const x of [t, r]) { x.style.margin = '0 -16px 10px'; x.style.padding = '0 16px'; } S.teil = S.teil || 'haut'; Spiel.zeigWagen = /lack|aufbau/.test(S.teil);
+    const neu = a => { const l = t.scrollLeft, q = r.scrollLeft; if (a) Spiel.kleide(a); ui(); const L = document.querySelectorAll('.karte .roll'); L[0].scrollLeft = l; L[1].scrollLeft = a ? q : 0; };
+    for (const q in A) { const b = btn(A[q].name, () => { S.teil = q; neu(); }); b.setAttribute('aria-pressed', S.teil === q); t.append(b); }
+    for (const [q, n, f] of A[S.teil].w) { const b = btn(f === undefined ? n : '', () => neu({ ...aus, [S.teil]: q }), f === undefined ? '' : 'farbe'); if (f !== undefined) { b.style.background = '#' + f.toString(16).padStart(6, '0'); b.setAttribute('aria-label', n); } b.setAttribute('aria-pressed', aus[S.teil] === q); r.append(b); }
+    const g = el('div', 'zwei'); g.append(btn('Zufall', () => neu(window.Figur.zufall())), btn('Fertig', () => modus(S.zurueck || 'karte'), 'haupt')); k.append(t, r, g); c.append(k);
+  } else if (m === 'platz') {
+    const k = el('div', 'karte'), s = el('p', '', ''), ba = el('div', 'balken'), i = el('i'); s.id = 'status'; i.id = 'fort'; ba.append(i); const g = el('div', 'zwei'), b = btn(K[S.bau.art].name + ' bauen', () => { const q = S.bau; w.fertig(q); ton('bau'); modus('karte'); }, 'haupt'); b.id = 'platzB'; g.append(btn('Später', () => modus('karte')), b); k.append(s, ba, g); c.append(k); platzLauf();
+  }
+  rand();
+}
+function setzen() { if (!pruef || !pruef.ok) { ton('nein'); return; } const p = pruef, q = S.zug;
+  if (q && q.zeichen) { const m = q.zeichen, u = m.userData; w.setzeZeichen(m, p.x, p.z, (u.ry0 || 0) + S.rot*PI/2, p.h); umzugEnde(); geistWeg(); ton('bau'); melde(ZNAME[u.t] + (q.lager !== undefined ? ' steht wieder' : ' ist umgezogen')); modus('karte'); return; }
+  if (q && q.bau) { const b = q.bau, n = K[b.art].gehege ? Spiel.bewohner(w.gehege().find(g => g.id === b.id) || { x: 1e9, z: 0 }).length : 0; w.verschiebe(b, p.x, p.z, S.rot, K[b.art].gehege ? S.biom : null, p.h); umzugEnde(); geistWeg(); ton('bau'); melde(K[b.art].name + ' ist umgezogen' + (n ? (n > 1 ? ', ' + n + ' Tiere kommen mit' : ', das Tier kommt mit') : '')); modus('karte'); S.karte = { bau: b }; ui(); return; }
+  if (q && q.lager !== undefined) { w.lagerBau.splice(q.lager, 1); S.zug = null; }
+  const b = w.stecke(S.art, S.rot, p.x, p.z, K[S.art].gehege ? S.biom : null, p.h); geistWeg(); if (p.offen) platzAuf(b); else { w.fertig(b); ton('bau'); if (/bank|beet|laterne/.test(S.art)) ui(); else modus('karte'); } }
+function zeigOrt(o) { S.karte = { reg: o.q, ort: o }; flieg(o.x, o.z, o.q === 'vulkan' || o.q === 'eis' ? 125 : 105); ui(); }
+function zeigReg(k) { S.karte = { reg: k }; fliegReg(k); ui(); }
+function karte(q) {
+  const k = el('div', 'karte'), g = el('div', 'zwei'), zu = btn('Schließen', () => { S.karte = null; ui(); }); g.append(zu);
+  if (q.reg) { k.append(el('h2', '', (q.ort || RG[q.reg]).name), el('p', '', (q.ort ? q.ort.text : RG[q.reg].bau) + '.')); if (artenIn(q.reg).length) k.append(tierReihe(q.reg)); g.append(q.reg === 'zoo' ? btn('Im Zoo bauen', () => { S.reiter = 'zoo'; modus('bauen'); }, 'haupt') : btn('Hier bauen', () => { S.reiter = 'wild'; if (ziel.d > 110) ziel.d = 80; modus('bauen'); }, 'haupt')); }
+  else if (q.tier && q.tier.status === 'zoo') { const T = q.tier, G = Spiel.gehegeVon(T); k.append(el('h2', '', T.name + ' ' + geschl(T)), el('p', '', steckbrief(T) + '. ' + woIst(T) + '.')); g.style.gridTemplateColumns = '1fr 1fr'; g.append(btn('Gehege', () => { if (G) { const b = w.bauten.find(b => b.id === G.id); if (b) { S.karte = { bau: b }; flieg(b.x, b.z, clamp(auge.d, 45, 95), ziel.yaw); ui(); } } }), btn('Umsetzen', () => { S.karte = { umsetzen: T }; ui(); }, 'haupt')); g.lastChild.style.gridColumn = '1 / -1'; }
+  else if (q.tier) { const T = q.tier; k.append(el('h2', '', T.name), el('p', '', steckbrief(T) + '. ' + woIst(T))); g.append(btn(T.status === 'wild' ? 'Hinfahren' : 'Alle Tiere', () => { if (T.status === 'wild' || T.status === 'weg') { modus('spiel'); if (T.status === 'wild') Spiel.spur = T; else melde('Das Tier ist weitergezogen'); } else tierListe(); }, 'haupt')); }
+  else if (q.umsetzen) { const T = q.umsetzen, L = Spiel.platzListe(T), da = Spiel.gehegeVon(T), hier = w.punkt(auge.x, auge.z, 0, V3()).normalize(); L.sort((a, b) => hier.angleTo(w.punkt(a.x, a.z, 0, hr).normalize()) - hier.angleTo(w.punkt(b.x, b.z, 0, hr).normalize()));
+    k.append(el('h2', '', T.name + ' ' + (T.status === 'zoo' ? 'umsetzen' : 'einziehen lassen')), el('p', '', L.length ? 'Wähle ein freies Gehege, ' + RG[T.biom].name + '-Boden' + (da ? '. Jetzt: ' + gehName(da) : '') + '.' : 'Kein ' + (da ? 'anderes ' : '') + 'passendes Gehege hat Platz. ' + T.name + ' braucht ' + K[Spiel.gehegeArt(T)].name + ' mit ' + RG[T.biom].name + '-Boden.'));
+    if (L.length) { const r = el('div', 'roll'); r.style.margin = '0 -16px 10px'; r.style.padding = '0 16px'; for (const z of L) { const b = btn('', () => { Spiel.umsetzen(T, z); ton('frei'); melde(T.name + ' wohnt jetzt im ' + gehName(z)); S.karte = { bau: w.bauten.find(b => b.id === z.id) }; flieg(z.x, z.z, 52, ziel.yaw); ui(); }, 'wahl'); b.append(el('b', '', gehName(z)), el('small', '', Spiel.bewohner(z).length + ' von ' + Spiel.plaetzeIn(z) + ' Plätzen belegt')); r.append(b); } k.append(r); }
+    g.style.gridTemplateColumns = '1fr 1fr'; if (T.status === 'zoo') g.append(btn('In die Station', () => { Spiel.zurStation(T); ton('weggang'); melde(T.name + ' ist zurück in der Auffangstation'); S.karte = null; ui(); })); else g.append(btn('Alle Tiere', () => { S.karte = null; ui(); tierListe(); }));
+    if (!L.length) { g.append(btn('Gehege bauen', () => { S.karte = null; if (!w.imZoo(ziel.x, ziel.z)) flieg(0, 74, 95); S.biom = T.biom; S.modus = 'bauen'; baue(Spiel.gehegeArt(T)); S.biom = T.biom; ui(); }, 'haupt')); g.lastChild.style.gridColumn = '1 / -1'; } }
+  else if (q.einsetzen) { const G = q.einsetzen, L = Spiel.tiere.filter(T => T.status === 'station' && Spiel.passtIn(T, G)), frei = Spiel.plaetzeIn(G) - Spiel.bewohner(G).length; k.append(el('h2', '', 'Tier einsetzen'), el('p', '', L.length ? `Diese Tiere warten in der Auffangstation. ${frei} ${frei === 1 ? 'Platz ist' : 'Plätze sind'} frei.` : 'In der Auffangstation wartet kein Tier, das hier wohnen kann.'));
+    if (L.length && frei > 0) { const r = el('div', 'tiere'); for (const T of L) { const sp = el('span', 'tipp'); sp.append(tierBild(T.art, T.stufe, T.w), T.name + ' ' + geschl(T), el('small', '', 'Stufe ' + T.stufe + ', ' + Spiel.meter(T))); sp.onclick = () => { ton('frei'); Spiel.ausstellen(T, G); melde(T.name + ' wohnt jetzt im ' + gehName(G)); S.karte = { bau: w.bauten.find(b => b.id === G.id) }; ui(); }; r.append(sp); } k.append(r); }
+    g.append(btn('Zurück', () => { S.karte = { bau: w.bauten.find(b => b.id === G.id) }; ui(); }, 'haupt')); }
+  else if (q.zeichen) { const m = q.zeichen, u = m.userData, im = w.zeichenImZoo(m), fest_ = u.t === 'eingang'; k.append(el('h2', '', ZNAME[u.t] || 'Wahrzeichen'), el('p', '', fest_ ? 'Der Haupteingang deines Zoos bleibt, wo er ist.' : im ? 'Steht auf deinem Zoogelände. Du kannst es verschieben oder ins Lager stellen und später wieder aufbauen.' : 'Gehört noch zur Wildnis. Hol das Grundstück in den Zoo, dann kannst du es verschieben oder einlagern.'));
+    if (!fest_) { g.style.gridTemplateColumns = '1fr 1fr'; const e = btn('Einlagern', () => { w.lagereZeichen(m); ton('weggang'); melde(ZNAME[u.t] + ' liegt jetzt im Lager. Unter Bauen, Zoo stellst du es wieder auf'); S.karte = null; ui(); }), v = btn('Verschieben', () => verschiebe({ zeichen: m }), 'haupt'); e.disabled = v.disabled = !im; v.style.gridColumn = '1 / -1'; g.append(e, v); } }
+  else if (q.parz !== undefined) { k.append(el('h2', '', 'Neues Grundstück'), el('p', '', '22 × 22 m' + (RG[q.name] && q.name !== 'zoo' ? ', ' + RG[q.name].name : '') + '. Gehört es zum Zoo, kannst du es ebnen und bebauen.')); g.append(btn('In den Zoo holen', () => { holLand(q.parz); S.karte = null; ui(); }, 'haupt')); }
+  else { const b = q.bau, C = K[b.art], G = C.gehege ? w.gehege().find(z => z.id === b.id) : null, L = G ? Spiel.bewohner(G) : [], P = G ? Spiel.plaetzeIn(G) : 0; k.append(el('h2', '', C.name + (b.biom ? ': ' + RG[b.biom].name : '')));
+    if (G) { const arten = artenIn(b.biom).filter(a => Z.ARTEN[a].hoehe <= SP.PLATZ[b.art][0]).map(a => Z.ARTEN[a].name); k.append(el('p', '', (L.length ? `${L.length} von ${P} Plätzen belegt` : `Noch leer, Platz für ${P} Tiere`) + '. Passt für: ' + (arten.join(', ') || 'keine Art') + '.'));
+      if (L.length) { const r = el('div', 'tiere'); for (const T of L) { const sp = el('span', 'tipp'); sp.append(tierBild(T.art, T.stufe, T.w), T.name + ' ' + geschl(T), el('small', '', 'Stufe ' + T.stufe + ', ' + Spiel.meter(T))); sp.onclick = () => { ton('klick'); if (T.tier) T.tier.streicheln(); S.karte = { tier: T }; ui(); }; r.append(sp); } k.append(r); }
+      const warte = Spiel.tiere.filter(T => T.status === 'station' && Spiel.passtIn(T, G)).length; if (warte && L.length < P) k.append(btn(warte === 1 ? '1 Tier aus der Station einsetzen' : warte + ' Tiere warten in der Station', () => { S.karte = { einsetzen: G }; ui(); }, 'haupt breit')); }
+    else k.append(el('p', '', C.text));
+    const n = L.length, mit = n ? (n > 1 ? ` ${n} Tiere gehen in die Station.` : ' Das Tier geht in die Station.') : '', frage = (b_, text, tun) => { let f = 0; b_.onclick = () => { ton('klick'); if (!f) { f = 1; b_.textContent = text; if (mit) melde(mit.trim()); return; } tun(); }; };
+    const v = btn('Verschieben', () => verschiebe({ bau: b }), 'haupt'), e = btn('Einlagern', () => {}), a = btn('Abreißen', () => {}); frage(e, 'Wirklich?', () => { w.lagereBau(b); ton('weggang'); melde(C.name + ' liegt im Lager' + (n ? ', die Tiere sind in der Station' : '')); S.karte = null; ui(); }); frage(a, 'Wirklich?', () => { w.abriss(b); ton('weggang'); if (n) melde(n > 1 ? n + ' Tiere sind zurück in der Station' : 'Das Tier ist zurück in der Station'); S.karte = null; ui(); });
+    g.className = 'vier2'; g.append(v, e, a); }
+  k.append(g); return k;
+}
+for (const b of $('modi').children) b.onclick = () => { ton('klick'); if (/boden|bauen/.test(b.dataset.m) && ziel.d > 150) { if (b.dataset.m === 'boden') ziel.d = 75; } modus(b.dataset.m); };
+$('planet').onclick = () => { ton('klick'); if (ferne(ziel.d) > .6) zeigReg('zoo'); else { if (orbit()) { ziel.d = dmax; ruhig = 3; } else flieg(0, 0, dmax); if (S.modus !== 'karte') modus('karte'); else { S.karte = null; ui(); } } };
+$('ton').onclick = () => { stumm = !stumm; $('ton').textContent = stumm ? 'Ton aus' : 'Ton an'; try { localStorage.setItem('zooinsel-ton', stumm ? '0' : '1'); } catch (e) {} ton('klick'); }; $('ton').textContent = stumm ? 'Ton aus' : 'Ton an';
+$('daten').onclick = () => { ton('klick'); wuchsText(); spZeig(); $('blatt').showModal(); };
+const wuchsText = () => { const wi = Spiel.wachsInfo(); $('wuchsT').textContent = `Schritt ${w.wuchs} von ${I.MAXW}: ${Spiel.prozent()} % vom Planeten sind Land. Die Insel wächst, wenn du Tiere in der Auffangstation ablieferst: jedes Tier bringt 1 Punkt, eine neue Art 3 Punkte.` + (wi ? ` Nächster Schritt: ${wi.p} von ${wi.n} Punkten.` : '') + (orbit() ? ' Der Orbit ist frei: Zieh ganz raus und dreh den Planeten.' : ' Ab 50 % Land kannst du den ganzen Planeten aus dem Orbit ansehen.'); $('wuchsB').disabled = w.wuchs >= I.MAXW; };
+$('wuchsB').onclick = () => { $('blatt').close(); Spiel.wachse(1); }; $('aussetzB').onclick = () => { Spiel.neueWildnis(); $('blatt').close(); melde('Überall sind neue Tiere unterwegs'); };
+
+/* ---------- Tierliste ---------- */
+const woIst = T => { if (T.status === 'wild') return 'Wild: ' + RG[T.biom].name; if (T.status === 'last') return 'Auf der Ladefläche'; if (T.status === 'station') return 'In der Auffangstation'; const G = Spiel.gehegeVon(T); return G ? 'Im Zoo: ' + gehName(G) : 'Im Zoo'; };
+const steckbrief = T => (T.w ? 'Weibchen' : 'Männchen') + ', Stufe ' + T.stufe + ', ' + Spiel.meter(T), GRUPPEN = [['zoo', 'Zootiere', 'Triffst du oft.'], ['dino', 'Dinos', 'Tauchen hin und wieder auf.'], ['fabel', 'Fabelwesen', 'Selten. Zeigt sich eins, bekommst du Bescheid.']];
+let zeigN = 30;
+function tierListe() {
+  const L = Spiel.tiere, mein = L.filter(t => t.status !== 'wild'), W = { station: 0, last: 1, zoo: 2 }, r = $('reihen'); $('tierT').textContent = `Tiere: ${Spiel.gezaehlt.size} von ${ARTZAHL} Arten`; $('tierS').textContent = 'Jedes Tier lebt in seinem Bereich. Dort kommen immer wieder neue nach, Männchen und Weibchen in allen Größen.'; r.replaceChildren();
+  const reihe = (bild, titel, zeilen, ...tun) => { const z = el('div', 'reihe'), d = el('div'); d.append(el('b', '', titel)); for (const q of zeilen) d.append(el('small', '', q)); z.append(bild, d); if (tun.length) { const t = el('div', tun.length > 1 ? 'tun paar' : 'tun'); t.append(...tun); z.append(t); } r.append(z); };
+  if (mein.length) { r.append(el('h3', '', 'Deine Tiere: ' + mein.length)); mein.sort((a, b) => W[a.status] - W[b.status]);
+    for (const T of mein.slice(0, zeigN)) { const ze = [steckbrief(T), woIst(T)], tun = [];
+      if (T.status === 'station') { const ok = Spiel.platzFuer(T), a = Spiel.gehegeArt(T); if (!ok) ze.push('Braucht: ' + K[a].name + ', ' + RG[T.biom].name); tun.push(btn(ok ? 'In den Zoo' : 'Gehege bauen', () => { $('tierblatt').close(); if (ok && Spiel.platzListe(T).length > 1) { modus('karte'); S.karte = { umsetzen: T }; ui(); return; } if (ok) { Spiel.ausstellen(T); ton('frei'); modus('karte'); flieg(T.geh[0], T.geh[1], 48); melde(T.name + ' wohnt jetzt im Zoo'); } else { modus('karte'); if (!w.imZoo(ziel.x, ziel.z)) flieg(0, 74, 95); else ziel.d = 95; S.biom = T.biom; baue(a); } }));
+        let frag = 0; tun.push(btn('Freilassen', b => { if (!frag) { frag = 1; b.textContent = 'Wirklich?'; return; } Spiel.freilassen(T); const y = $('tierblatt').scrollTop; tierListe(); $('tierblatt').scrollTop = y; }, 'leise')); }
+      else if (T.status === 'zoo') tun.push(btn('Ansehen', () => { $('tierblatt').close(); modus('karte'); flieg(T.geh[0], T.geh[1], 48); S.karte = { tier: T }; ui(); }), btn('Umsetzen', () => { $('tierblatt').close(); modus('karte'); flieg(T.geh[0], T.geh[1], 60); S.karte = { umsetzen: T }; ui(); }, 'leise'));
+      reihe(tierBild(T.art, T.stufe, T.w), T.name, ze, ...tun); }
+    if (mein.length > zeigN) r.append(btn('Weitere ' + (mein.length - zeigN) + ' zeigen', () => { zeigN += 60; const y = $('tierblatt').scrollTop; tierListe(); $('tierblatt').scrollTop = y; }, 'mehr')); }
+  for (const [kl, titel, text] of GRUPPEN) { r.append(el('h3', '', titel), el('p', '', text)); for (const a in Z.ARTEN) if (Z.klasse(a) === kl) { const da = Spiel.wilde(a), n = Spiel.gefangen[a] || 0; reihe(tierBild(a), Z.ARTEN[a].name, [RG[Z.ARTEN[a].biom].name + (n ? ', ' + n + ' gefangen' : Spiel.gezaehlt.has(a) ? ', schon gefangen' : ', noch nie gefangen'), da.length ? da.length + ' gerade unterwegs' : 'Gerade keins zu sehen'], ...(da.length ? [btn('Hinfahren', () => { $('tierblatt').close(); modus('spiel'); Spiel.spur = Spiel.wilde(a)[0] || null; })] : [])); } }
+  if (!$('tierblatt').open) $('tierblatt').showModal(); }
+$('tiereB').onclick = () => { ton('klick'); zeigN = 30; tierListe(); $('tierblatt').scrollTop = 0; }; $('tierzu').onclick = () => $('tierblatt').close(); $('figurB').onclick = () => { ton('klick'); S.zurueck = 'karte'; modus('figur'); };
+
+/* ---------- Anzeige beim Fahren ---------- */
+function hud() { if (S.modus !== 'spiel' || !Spiel.aktiv) return; $('hud').hidden = !!Spiel.film; const q = Spiel.spurInfo(), s = $('spur'); s.hidden = !q; if (q) { const t = q.d < 0 ? q.name : `${q.name} ${q.d} m`; if ($('spurT').textContent !== t) $('spurT').textContent = t; $('pfeil').style.transform = `rotate(${q.w}rad)`; $('pfeil').hidden = q.d < 0; s.dataset.bau = q.bau ? 1 : ''; }
+  const l = Spiel.last().length; [...$('ladung').querySelectorAll('i')].forEach((e, i) => e.classList.toggle('voll', i < l)); const wa = Spiel.zu === 'wagen', z = wa ? (Spiel.zielTier() ? '' : 'ruhe') : ''; $('ladung').hidden = !wa; $('netzB').className = z; const a = wa ? 'Netz' : 'Rufen', b = wa ? 'Aussteigen' : Spiel.nahWagen() ? 'Einsteigen' : 'Wagen holen'; if ($('netzB').textContent !== a) $('netzB').textContent = a; if ($('wechselB').textContent !== b) $('wechselB').textContent = b; }
+$('spur').onclick = () => { ton('klick'); if ($('spur').dataset.bau) { modus('karte'); AUFTRAG[0].los(); } else { Spiel.spurWeiter(); hud(); } }; $('raus').onclick = () => { ton('klick'); const a = { x: auge.x, z: auge.z }; modus('karte'); flieg(a.x, a.z, 75, auge.yaw); };
+$('netzB').addEventListener('pointerdown', e => { e.preventDefault(); Spiel.zu === 'wagen' ? Spiel.werfe() : Spiel.rufen(); }); $('wechselB').onclick = () => Spiel.wechsel();
+// Steuerknüppel: entsteht dort, wo der Daumen aufsetzt
+let stickId = null, sx0 = 0, sy0 = 0; const tasten = new Set(); const knauf = (x, y) => { Spiel.stick.x = x; Spiel.stick.y = y; $('knauf').style.transform = `translate(${x*36}px,${y*36}px)`; };
+function stickAb(e) { stickId = e.pointerId; sx0 = clamp(e.clientX, 66, W - 66); sy0 = clamp(e.clientY, 66, H - 66); const b = $('basis').style; b.left = sx0 - 62 + 'px'; b.top = sy0 - 62 + 'px'; b.bottom = 'auto'; stickZu(e); }
+function stickZu(e) { let x = (e.clientX - sx0)/52, y = (e.clientY - sy0)/52; const l = hypot(x, y); if (l > 1) { x /= l; y /= l; } knauf(x, y); }
+function stickAuf() { stickId = null; const b = $('basis').style; b.left = b.top = b.bottom = ''; knauf(0, 0); }
+const taste = (e, an) => { const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'h', w: 'h', ArrowDown: 't', s: 't' }[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!Spiel.aktiv || S.modus !== 'spiel') { tasten.clear(); return; } if (an && !e.repeat && e.key === ' ') { e.preventDefault(); Spiel.zu === 'wagen' ? Spiel.werfe() : Spiel.rufen(); } if (an && !e.repeat && e.key.toLowerCase() === 'e') Spiel.wechsel(); if (!k) return; an ? tasten.add(k) : tasten.delete(k); const x = (tasten.has('r') ? 1 : 0) - (tasten.has('l') ? 1 : 0), y = (tasten.has('t') ? 1 : 0) - (tasten.has('h') ? 1 : 0), l = hypot(x, y) || 1; knauf(x/l, y/l); };
+addEventListener('keydown', e => taste(e, true)); addEventListener('keyup', e => taste(e, false)); addEventListener('blur', () => { tasten.clear(); knaufAus(); }); const knaufAus = () => { if (stickId === null && Spiel.stick) knauf(0, 0); }; $('zu').onclick = () => $('blatt').close();
+
+/* ---------- Schilder über der Karte ---------- */
+const tk = new T3.Sphere(), tags = new Map(), tp = V3(), tn = V3();
+const belegt = []; // Schilder, die in diesem Bild schon stehen. Neue weichen ihnen aus.
+function tag(id, text, x, z, h, an, f, gelb, weich) { let t = tags.get(id); if (!an) { if (t && !t.hidden) t.hidden = true; return; } if (!t) { t = el('button', gelb ? 'lila' : ''); t.hidden = true; t.onclick = () => { ton('klick'); t.f(); }; $('tags').append(t); tags.set(id, t); } t.f = f; if (t.textContent !== text) { t.textContent = text; t.br = 0; }
+  w.punkt(x, z, h, tp); tn.copy(tp).normalize(); const da = tn.dot(ff.copy(cam.position).sub(tp).normalize()) > (weich ? t.hidden ? .3 : .26 : .12); tp.project(cam); const px = (tp.x + 1)/2*W, py = (1 - tp.y)/2*H; if (!da || px < -60 || px > W + 60 || py < (W > 700 ? 40 : 122) || py > H - un + 10) { t.hidden = true; return; }
+  const war = !t.hidden; if (!t.br) { t.hidden = false; t.br = t.offsetWidth; t.ho = t.offsetHeight; } const l = Math.round(clamp(px - t.br/2, 4, W - t.br - 4)), o = Math.round(py - t.ho);
+  if (weich) { const r = war ? -3 : 3; if (belegt.some(b => l < b[2] + r && l + t.br > b[0] - r && o < b[3] + r && o + t.ho > b[1] - r)) { t.hidden = true; return; } belegt.push([l, o, l + t.br, o + t.ho]); }
+  t.hidden = false; t.style.transform = `translate(${l}px,${o}px)`; }
+const naheP = () => { holN(auge, hn); const L = []; for (const p of w.kandidaten()) { const [x, z] = w.parzMitte(p), d = hn.angleTo(w.punkt(x, z, 0, hr).normalize())*R; if (d < 80) L.push([d, p]); } return L.sort((a, b) => a[0] - b[0]).slice(0, 7).map(q => q[1]); };
+const zeigParz = p => { const [x, z] = w.parzMitte(p); S.karte = { parz: p, name: w.region(x, z) }; flieg(x, z, 80); ui(); };
+const sv = V3(), SCHILDH = { vulkan: 26, eis: 14 };
+function tagLauf() {
+  belegt.length = 0; const film = Spiel.film && Spiel.film.gut, fern = auge.d > 190 && (S.modus === 'karte' && !Spiel.film || !!film), L = []; // wer näher zur Bildmitte liegt, hat Vorrang
+  for (const k in RG) { const [x, z] = RG[k].tag || RG[k].sicht; L.push([k, RG[k].name, x, z, SCHILDH[k] || 8, () => zeigReg(k), k === 'zoo' ? 3 : .3]); } for (const o of w.orte) L.push(['o' + o.id, o.name, o.x, o.z, 4, () => zeigOrt(o), 0]);
+  if (fern) { for (const q of L) { const t = tags.get(q[0]); q[6] += w.punkt(q[2], q[3], 0, sv).normalize().dot(ff.copy(cam.position).normalize()) + (t && !t.hidden ? .05 : 0); } L.sort((a, b) => b[6] - a[6]); } for (const q of L) tag(q[0], q[1], q[2], q[3], q[4], fern, q[5], false, true);
+  const nah = auge.d <= 190 && S.modus === 'karte' && !S.karte; const nahe = nah ? naheP() : []; for (const [k, t] of tags) if (/^p\d/.test(k) && !nahe.includes(+k.slice(1))) t.hidden = true;
+  for (const p of nahe) { const [x, z] = w.parzMitte(p); tag('p' + p, 'Erweitern', x, z, 5, true, () => zeigParz(p), true, true); }
+  const gz = false, gn = new Set(); if (gz) for (const G of w.gehege()) { const L = Spiel.bewohner(G), z = {}; for (const T of L) z[T.name] = (z[T.name] || 0) + 1; const t = L.length ? Object.entries(z).map(([n, c]) => c > 1 ? n + ' \u00d7' + c : n).join(', ') + ' \u00b7 ' + L.length + '/' + Spiel.plaetzeIn(G) : 'Leer \u00b7 0/' + Spiel.plaetzeIn(G); gn.add('g' + G.id); tag('g' + G.id, t, G.x, G.z, 3.4, true, () => { const b = w.bauten.find(b => b.id === G.id); if (b) { S.karte = { bau: b }; flieg(b.x, b.z, clamp(auge.d, 45, 95), ziel.yaw); ui(); } }, false, true); } for (const [k, t] of tags) if (k[0] === 'g' && !gn.has(k)) t.hidden = true;
+  for (const b of w.bauten) if (!b.fertig) tag('b' + b.id, 'Baustelle', b.x, b.z, b.h*.5 + 2.5, nah, () => platzAuf(b), true); for (const [k, t] of tags) if (k[0] === 'b' && /^b\d/.test(k) && !w.bauten.some(b => 'b' + b.id === k && !b.fertig)) t.hidden = true;
+}
+
+/* ---------- Bedienung ---------- */
+const finger = new Map(), rc = new T3.Raycaster(), maus = new T3.Vector2(); let weg = 0, start = 0, zug = null, zwei = null, strichAn = false, letzt = null, wischt = false;
+const boden = (x, y) => { rc.setFromCamera(maus.set(x/W*2 - 1, 1 - y/H*2), cam); return w.strahl(rc.ray); };
+function schieb(dx, dy, dt) { const t = ferne(auge.d), m = lerp(2*auge.d*Math.tan(cam.fov*PI/360)/H, 2*(auge.d - R)*Math.tan(cam.fov*PI/360)/H*.9, t), a = -dx*m, b = dy*m/lerp(.72, 1, t); for (const o of [ziel, auge]) { schiebe(o, a, b); grenzen(o); } if (dt) { const e = .35; schwung.x = lerp(schwung.x, a/dt, e); schwung.z = lerp(schwung.z, b/dt, e); } }
+const werkelt = () => S.modus === 'boden' || S.modus === 'platz';
+canvas.addEventListener('pointerdown', e => { if (!w || !w.da || Spiel.film) return; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} if (Spiel.aktiv) { finger.set(e.pointerId, [e.clientX, e.clientY]); if (S.modus === 'spiel') { if (stickId === null) stickAb(e); } return; } finger.set(e.pointerId, [e.clientX, e.clientY]); schwung.x = schwung.z = 0; if (finger.size === 1) { weg = 0; start = performance.now(); zug = { x: e.clientX, y: e.clientY, t: start, art: 'schieb' }; if (werkelt() && e.button === 0) { const p = boden(e.clientX, e.clientY); if (p) zug.art = 'werk'; } } else { if (strichAn) strichZu(); zug = null; zwei = null; } });
+canvas.addEventListener('pointermove', e => { const f = finger.get(e.pointerId); if (!f) return; const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; weg += abs(dx) + abs(dy);
+  if (Spiel.aktiv) { if (finger.size === 2) { const [a, b] = [...finger.values()], d = hypot(a[0]-b[0], a[1]-b[1]); if (zwei) Spiel.zoom(zwei.d/d); zwei = { d }; } else if (S.modus === 'figur') Spiel.dreheFigur(dx*.012); if (e.pointerId === stickId && finger.size === 1) stickZu(e); return; }
+  if (finger.size === 1 && zug) { const n = performance.now(); if (zug.art === 'schieb') schieb(dx, dy, max(.008, (n - zug.t)/1000)); zug.t = n; zug.x = e.clientX; zug.y = e.clientY; }
+  else if (finger.size === 2) { const [a, b] = [...finger.values()], d = hypot(a[0]-b[0], a[1]-b[1]), q = Math.atan2(b[0]-a[0], b[1]-a[1]), mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2; if (zwei) { ziel.d = auge.d = clamp(auge.d*zwei.d/d, 26, dmax); let r = q - zwei.q; r = ((r + PI) % TAU + TAU) % TAU - PI; ziel.yaw -= r; auge.yaw -= r; grenzen(ziel); grenzen(auge); schieb(mx - zwei.mx, my - zwei.my); } zwei = { d, q, mx, my }; } });
+const los = e => { if (!finger.delete(e.pointerId)) return; if (e.pointerId === stickId) stickAuf(); if (Spiel.aktiv) { zwei = null; zug = null; return; } if (strichAn) strichZu(); const tipp = zug && weg < 9 && e.type === 'pointerup' && performance.now() - start < 450; if (zug && performance.now() - zug.t > 70) schwung.x = schwung.z = 0; zwei = null; if (tipp && !tippTag(e.clientX, e.clientY)) tippe(e.clientX, e.clientY); zug = null; };
+canvas.addEventListener('pointerup', los); canvas.addEventListener('pointercancel', los); canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => { e.preventDefault(); ruhig = 0; if (Spiel.aktiv) { Spiel.zoom(Math.exp(e.deltaY*.0012)); return; } if (e.shiftKey) ziel.yaw += (e.deltaY || e.deltaX)*.003; else ziel.d = clamp(ziel.d*Math.exp(e.deltaY*.0012), 26, dmax); }, { passive: false });
+addEventListener('keydown', e => { if (!w || !w.da || Spiel.aktiv || document.querySelector('dialog[open]') || e.target.closest('button')) return; const s = auge.d*.05, m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m) schiebe(ziel, m[0]*s, -m[1]*s); if (e.key === '+') ziel.d *= .85; if (e.key === '-') ziel.d *= 1.18; });
+// Schilder lassen Finger durch, damit man auch auf ihnen schieben und zoomen kann; getippt wird hier
+function tippTag(x, y) { for (const t of [...tags.values()].reverse()) { if (t.hidden) continue; const q = t.getBoundingClientRect(); if (x > q.left - 4 && x < q.right + 4 && y > q.top - 4 && y < q.bottom + 6) { t.onclick(); return true; } } return false; }
+function tippe(x, y) { const p = boden(x, y); if (S.modus === 'bauen' && S.reiter === 'land') { const q = p ? w.parzelle(p.x, p.z) : -1; if (q < 0 || w.stand.offen.has(q)) return; if (w.kandidaten().has(q)) { holLand(q); ui(); } else { ton('nein'); melde(w.hoehe(p.x, p.z) < 0 ? 'Da ist noch Meer' : 'Das grenzt noch nicht an deinen Zoo'); } return; } if (S.modus !== 'karte') return; if (auge.d < 190) { let T = null, b = 1e9; for (const t of Spiel.tiere) if (t.halt && t.halt.visible && t.halt.parent === Spiel.wurzel) { tk.center.copy(t.halt.position).addScaledVector(tp.copy(t.halt.position).normalize(), t.tier.hoehe*.5); tk.radius = max(t.tier.hoehe*.7, auge.d*.02); const d = t.halt.position.distanceTo(cam.position); if (d < b && rc.ray.intersectsSphere(tk)) { b = d; T = t; } } if (T) { ton('klick'); if (T.status === 'zoo') T.tier.streicheln(); S.karte = { tier: T }; ui(); return; } } if (!p) return; const b = w.bauAn(p.k); if (b && auge.d < 190) { ton('klick'); if (!b.fertig) { platzAuf(b); return; } S.karte = { bau: b }; flieg(b.x, b.z, clamp(auge.d, 45, 95), ziel.yaw); ui(); return; } const zm = auge.d < 190 && w.zeichenAn(p.k); if (zm) { ton('klick'); S.karte = { zeichen: zm }; flieg(zm.userData.x, zm.userData.z, clamp(auge.d, 55, 110), ziel.yaw); ui(); return; } const q = w.parzelle(p.x, p.z); if (auge.d < 190) { if (w.kandidaten().has(q)) { ton('klick'); zeigParz(q); } else if (S.karte) { S.karte = null; ui(); } return; } const o = w.ortAn(p.x, p.z); if (o) { ton('klick'); zeigOrt(o); return; } const r = w.region(p.x, p.z); if (RG[r]) { ton('klick'); zeigReg(r); } }
+function strichZu() { if (S.modus === 'boden') { w.strichEnde(); const r = $('rueck'); if (r) r.disabled = !w.kannZurueck(); } else w.geaendert(); strichAn = false; letzt = null; }
+function werkle() { // läuft jeden Frame, solange der Finger auf dem Boden liegt
+  if (!zug || zug.art !== 'werk' || finger.size !== 1) { if (S.modus === 'boden') felder.count = 0; return; } const n = performance.now(); if (!strichAn && n - start < 80 && weg < 6) return; const p = boden(zug.x, zug.y); if (!p) return;
+  if (!strichAn) { strichAn = true; letzt = p; if (S.modus === 'boden') { w.merke(); w.strichStart(S.werk, p.x, p.z); } }
+  const r = S.modus === 'platz' ? (K[S.bau.art].w > 12 ? 3 : 1.9) : S.werk === 'weg' ? [.6, 1.3, 2.2][S.dicke] : DICKE[S.dicke], d = hypot(p.x - letzt.x, p.z - letzt.z), q = Math.min(12, Math.ceil(d/(r*.6)) || 1); let z = 0; for (let i = 1; i <= q; i++) { const x = lerp(letzt.x, p.x, i/q), y = lerp(letzt.z, p.z, i/q); z += S.modus === 'platz' ? w.ebneBau(S.bau, x, y, r) : w.forme(x, y, r, n); } letzt = p; if (z) ton(S.modus === 'platz' ? 'eben' : S.werk, .07);
+  if (S.modus === 'boden') zeigFelder(w.kreis(p.x, p.z, r), k => w.formbar(k) ? PIN : NEIN);
+}
+
+/* ---------- Speichern ---------- */
+/* Doppelt gesichert: sofort im Browser und kurz danach im Konto (db des Artefakts). Die Handy-App vergisst den Browser-Speicher
+   gern beim Schließen. Im Konto liegt der Stand in Stücken, abwechselnd in Platz a und b; erst der Kopf macht ihn gültig. */
+const KEY = 'zooinsel1', STUECK = 180000; let spT = 0, konto = null, kontoDa = false, kontoPlatz = 'b', kontoLauf = false, kontoNoch = null, kontoText = '', basis = 0, spInfo = { ort: '', zeit: 0, fehler: false }, sperre = true;
+const stand = () => ({ ...w.sichere(), spiel: Spiel.sichere() });
+const lies = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v ? d : null; } catch (e) { return null; } };
+const schlaf = ms => new Promise(r => setTimeout(r, ms));
+function sichere() { clearTimeout(spT); spT = 0; if (sperre || !w || !w.da || !Spiel.sichere) return; const zeit = Date.now(), d = stand(); let ok = false; try { localStorage.setItem(KEY, JSON.stringify({ ...d, zeit })); ok = true; } catch (e) {} if (ok && !kontoDa) spInfo = { ort: 'nur auf diesem Gerät', zeit, fehler: false }; insKonto(JSON.stringify(d), zeit); spZeig(); }
+const speichere = () => { if (!spT) spT = setTimeout(sichere, 800); };
+async function insKonto(text, zeit) { if (!kontoDa || text === kontoText) return; if (kontoLauf) { kontoNoch = [text, zeit]; return; } kontoLauf = true; const p = kontoPlatz === 'a' ? 'b' : 'a';
+  try { const n = Math.ceil(text.length/STUECK); await Promise.all(Array.from({ length: n }, (_, i) => konto('zooinsel-' + p + i).set({ t: text.slice(i*STUECK, (i + 1)*STUECK) }))); await konto('zooinsel').set({ platz: p, teile: n, laenge: text.length, zeit }); kontoPlatz = p; kontoText = text; spInfo = { ort: 'in deinem Konto', zeit, fehler: false }; }
+  catch (e) { spInfo.fehler = true; if (!kontoNoch) setTimeout(speichere, 15000); }
+  kontoLauf = false; spZeig(); if (kontoNoch) { const q = kontoNoch; kontoNoch = null; insKonto(...q); } }
+async function ausKonto() { // liefert den Stand aus dem Konto oder null; erst danach darf dorthin geschrieben werden
+  if (!window.claude || !claude.use) return null; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); const id = db && user ? await user.id() : null; if (!id) return null; konto = n => db.doc('data/users/' + id + '/' + n);
+  const hol = async n => { for (let i = 0; ; i++) { try { const s = await konto(n).get(); if (!s.metadata.fromCache) return s; } catch (e) { if (i > 6) throw e; } if (i > 12) throw new Error('nicht bestätigt'); await schlaf(400 + i*500); } };
+  const k = await hol('zooinsel'); if (!k.exists) { kontoDa = true; return null; } const K_ = k.data(); kontoPlatz = K_.platz; const T = await Promise.all(Array.from({ length: K_.teile }, (_, i) => hol('zooinsel-' + K_.platz + i))), text = T.map(s => s.exists ? s.data().t : '').join(''); kontoDa = true; if (text.length !== K_.laenge) return null; const d = JSON.parse(text); kontoText = text; spInfo = { ort: 'in deinem Konto', zeit: K_.zeit, fehler: false }; return d && d.v ? { ...d, zeit: K_.zeit } : null; }
+function spZeig() { $('spS').textContent = (spInfo.zeit ? 'Zuletzt gespeichert um ' + new Date(spInfo.zeit).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr, ' + spInfo.ort + '.' : 'Noch nichts gespeichert.') + (spInfo.fehler ? ' Das Konto war gerade nicht erreichbar, ich versuche es gleich noch einmal.' : '') + ' Das Spiel speichert nach jeder Änderung von selbst.'; }
+$('spB').onclick = () => { ton('klick'); kontoText = kontoText && ''; sichere(); $('spB').textContent = 'Gespeichert'; setTimeout(() => $('spB').textContent = 'Jetzt speichern', 1800); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) sichere(); }); addEventListener('pagehide', sichere); setInterval(() => { if (Spiel.aktiv) speichere(); }, 8000);
+async function neustart(daten) { sperre = true; clearTimeout(spT); spT = 0; if (Spiel.aktiv && S.modus === 'spiel') $('hud').hidden = true; Spiel.entferne(); document.body.classList.remove('spielt'); welt.remove(w.wurzel); for (const t of tags.values()) t.remove(); tags.clear(); $('fuss').hidden = $('rechts').hidden = true; S.modus = 'karte'; S.karte = null; S.bau = null; geistWeg(); await boot(daten); }
+let sicherN = 0; $('neu').onclick = async () => { if (!sicherN) { sicherN = 1; $('neu').textContent = 'Wirklich alles löschen?'; setTimeout(() => { sicherN = 0; $('neu').textContent = 'Insel zurücksetzen'; }, 4000); return; } $('blatt').close(); sicherN = 0; $('neu').textContent = 'Insel zurücksetzen'; basis = Date.now(); await neustart(null); sichere(); };
+$('code').textContent = `Zoo-Spiel, Teil "Zooinsel" (Karte, Terraforming, Bauen, Figur, Fahren, Fangen) ist fertig. Nutze die Dateien aus meinem Artefakt "Zooinsel":
+zootiere.js (Tiere), bauten.js (Voxel-Bauteile), insel.js (Welt), figur.js (Figur, Wagen), spiel.js (Steuern, Fangen), index.html (Kamera, Oberfläche).
+Three.js 0.158 als globales THREE. 1 Einheit = 1 m. Gerechnet wird flach (x, z), gezeichnet auf einer Kugel. Südhalbkugel: x + 1000.
+
+const w = window.__insel.w;
+w.ort(x, z, drehung)     // {pos, quat, h}: direkt auf tier.gruppe kopieren
+w.hoehe(x, z)            // Bodenhöhe, unter 0 ist Wasser
+w.region(x, z)           // ${['wald', ...I.RING].join(', ')}, zoo, meer
+                         // gleiche Namen wie ZooTiere.ARTEN[art].biom
+w.orte, w.ortAn(x, z)    // benannte Gebiete im Neuland: {id, q (Bereich), name, x, z}
+w.begehbar(x, z)         // frei von Wasser, Lava, Häusern, Zäunen, Stämmen
+w.imZoo(x, z)            // gehört die Stelle zum Zoo? Der kann den ganzen Planeten bedecken
+w.kandidaten(), w.oeffne(id), w.zooAnteil()   // Grundstücke dazunehmen
+w.gehege()               // fertige Gehege: {id, biom, art, x, z, w, d, rot}, Tor vorne
+w.bauten                 // alles Gebaute, z. B. art 'station', 'pflege', 'praxis'
+w.verschiebe(b, x, z, rot, biom, h)  // Bau umziehen, Gehege-Bewohner kommen mit (w.beiUmzug)
+w.zeichen, w.lagerZeichen(), w.lagerBau // Wahrzeichen und was im Lager liegt
+Spiel.bewohner(gehege), Spiel.umsetzen(tier, gehege), Spiel.zurStation(tier)
+w.punkt(x, z, h), w.flach(vektor3)   // Karte zu Kugel und zurück
+w.staub(x, z, anzahl, farbe)         // kleine Würfel
+w.beiAenderung           // wird nach jedem Umbau gerufen
+w.sichere() / w.lade(d)  // Spielstand
+w.wachse(1), w.wuchs     // Insel wächst in 15 Schritten bis zum ganzen Planeten
+w.geh(n, f, meter)       // Einheitsvektor über die Kugel schieben, w.zu(n) gibt [x, z]
+window.__insel.Spiel.tiere  // {art, name, klasse (zoo, dino, fabel), stufe, w (Weibchen), gr (Wuchs),
+                         //  hoch (Meter), status: wild | last | station | zoo}. Wilde wechseln ständig.
+ZooTiere.erstelle(art, { stufe, weiblich, gr })   // dasselbe Tier noch einmal bauen
+ZooTiere.klasse(art), SpielTeil.CHANCE            // Gruppe und wie oft sie auftaucht
+Insel.REGION             // Name, Farbe und Blickpunkt je Bereich`;
+$('kopie').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText($('code').textContent); } catch (e) { ok = false; const r = document.createRange(); r.selectNodeContents($('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } $('kopie').textContent = ok ? 'Kopiert' : 'Text ist markiert, jetzt kopieren'; setTimeout(() => $('kopie').textContent = 'Text kopieren', 2500); };
+
+/* ---------- Schleife ---------- */
+let vzD = 1, zeitV = 0, lahm = .016; const bn = V3(), vzN = V3(0, -1, 0), vzF = V3(); // wird es zu langsam, sinkt die Auflösung
+function schritt(dt) {
+  Spiel.update(dt, auge, w.punkt(auge.x, auge.z, 0, bn).normalize()); const t = kamera(dt); w.update(dt, Spiel.an ? 1 : 1 - glatt(150, 330, auge.d)); if (S.modus === 'setzen') geistLauf(); if (S.modus === 'platz') { platzLauf(); } werkle();
+  w.netze(cam, auge.d, w.punkt(auge.x, auge.z, 0, fok)); if (w.neu || vzN.angleTo(nn)*R > max(1.6, auge.d*.03) || vzF.angleTo(ff) > .07 || abs(auge.d/vzD - 1) > .06) { w.neu = false; vzN.copy(nn); vzF.copy(ff); vzD = auge.d; w.verteile(nn, auge.d*1.06, cam, Spiel.an); w.neuSchatten = true; }
+  { const land = S.modus === 'bauen' && S.reiter === 'land'; w.zeigGrenzen(!Spiel.film && (land || S.modus === 'karte' && auge.d > 190), land, auge.d); }
+  licht(dt); tagLauf(); const r = S.karte && S.karte.reg || (auge.d < 190 ? w.region(auge.x, auge.z) : null), or = S.karte ? S.karte.ort : auge.d < 190 ? w.ortAn(auge.x, auge.z) : null, imZ = auge.d < 190 && r !== 'zoo' && w.imZoo(auge.x, auge.z), n = (imZ ? 'Zoo: ' : '') + (or ? or.name : r && RG[r] ? RG[r].name : t > .5 ? prozentZoo() + ' ist Zoo' : 'Deine Insel'); if ($('sub').textContent !== n) $('sub').textContent = n; const o = r && RG[r] && t < .3 ? RG[r].o : '#d2efff'; if (schritt.o !== o) document.documentElement.style.setProperty('--o', schritt.o = o); const ob_ = orbit(); if (ob_ !== schritt.orb) { if (ob_) mass(); if (schritt.orb === false && !Spiel.film) { melde('Orbit frei! Zieh ganz raus und dreh den ganzen Planeten'); ton('frei'); } if (!Spiel.film) schritt.orb = ob_; } const pl = ferne(ziel.d) > .6 ? 'Zum Zoo' : ob_ ? 'Orbit' : 'Planet'; if ($('planet').textContent !== pl) $('planet').textContent = pl;
+}
+function bild(z) { if (window.__halt) return; requestAnimationFrame(bild); const dt = min(.05, (z - zeitV)/1000 || .016); zeitV = z; if (w && w.da && guete > 1 && z > 6000) { lahm = lahm*.98 + dt*.02; if (lahm > .03) { guete = guete > 1.4 ? 1.3 : 1; lahm = .016; mass(); } } const zu = document.querySelector('dialog[open]'); if (w && w.da && warten.size) fotoLauf(zu ? 12 : 5); if (w && w.da && !zu) { schritt(dt); ren.render(welt, cam); } }
+async function boot(daten) {
+  mass(); w = I.baue(welt, { daten }); const pause = () => new Promise(r => setTimeout(r, 12)); for (const [n, f] of w.schritte) { $('sub').textContent = n + ' …'; await pause(); f(); }
+  $('sub').textContent = 'Tiere wecken …'; await pause(); w.fassung = 0;
+  Spiel = window.SpielTeil.baue({ w, welt, cam, ton, melde, motor, setzN, hud, daten: daten && daten.spiel, geaendert: () => speichere(), pixel: () => [canvas.width, canvas.height], staubFarbe: (x, z) => I.BODEN[w.BN[w.G[w.zelle(x, z)]]][1],
+    filmStart: (n, f) => { knauf(0, 0); hud(); $('fuss').hidden = true; document.body.classList.add('spielt'); schwung.x = schwung.z = 0; setzN(ziel, n, f); ziel.d = dmax; }, filmEnde: () => { if (S.modus !== 'spiel') { $('fuss').hidden = false; document.body.classList.remove('spielt'); } hud(); ui(); } });
+  for (const T of Spiel.anfang()) { Spiel.wecke(T); await pause(); } w.beiAenderung = () => { w.fassung++; Spiel.pruefeGehege(); speichere(); }; w.beiUmzug = (b, ax, az) => Spiel.zieheGehege(b, ax, az); w.da = true; w.neu = true; window.__insel.w = w; Object.assign(ziel, { x: 0, z: 0, d: dmax, yaw: 0 }); Object.assign(auge, { x: -14, z: 30, d: dmax*1.6, yaw: -.5 }); $('fuss').hidden = $('rechts').hidden = false; sperre = false; ui();
+}
+window.__insel = { get Spiel() { return Spiel; }, verschiebe, setzen, karte, hud, tierListe, stand, S, ui, auge, ziel, cam, ren, welt, schritt, boden, flieg, zeigReg, baue, modus, get dmax() { return dmax; } };
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => w && w.da ? { ...stand(), zeit: Date.now() } : null);
+async function los_(h) { // der neueste Stand gewinnt: offene Seite, Browser oder Konto
+  const neuer = (a, b) => b && (!a || (b.zeit || 0) > (a.zeit || 0)) ? b : a; let d = neuer(h && h.v ? h : null, lies()); $('sub').textContent = 'Spielstand holen …'; mass(); const k = ausKonto().catch(() => null), erst = await Promise.race([k, schlaf(d ? 4000 : 9000)]); d = neuer(d, erst); basis = d && d.zeit || 0;
+  await boot(d); requestAnimationFrame(bild); const spaet = await k; if (spaet && spaet.zeit > basis) { basis = spaet.zeit; await neustart(spaet); melde('Dein Spielstand ist da'); } else if (d) speichere(); }
+if (hot && hot.ready) hot.ready(los_); else los_(hot && hot.data);
+}
+</script>
+</body></html>
